@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CallTrace</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="top">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="7" fill="var(--accent)"/><path d="M9 8v16M23 8v16" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M9 12h12m0 0-3-2.5m3 2.5-3 2.5M23 20H11m0 0 3-2.5M11 20l3 2.5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>CallTrace</span>
+    <span class="byline">by Nithin Eluvathingal</span>
+  </div>
+  <div class="actions app-only">
+    <button id="btnOpen" class="primary" title="Open pcap / pcapng / text log (Ctrl+O)">Open capture or log…</button>
+    <button id="btnPaste" title="Paste SIP messages or a debug log">Paste log</button>
+    <button id="btnDemo" title="Load the demo capture">Demo</button>
+    <button id="btnExport" title="Save a self-contained HTML report">Export report</button>
+  </div>
+  <div id="srcInfo" class="srcinfo"></div>
+  <button id="btnTheme" class="icon" title="Toggle light/dark">◐</button>
+</header>
+
+<section id="summary"></section>
+
+<main id="main">
+  <aside id="side">
+    <div class="side-tools">
+      <input id="q" type="search" placeholder="Search number, Call-ID, IP…">
+      <div id="kindFilter" class="chips"></div>
+      <label class="chk"><input type="checkbox" id="withRelated" checked> include related legs</label>
+    </div>
+    <div id="callList" class="calllist"></div>
+  </aside>
+
+  <section id="work">
+    <nav id="tabs">
+      <button data-tab="ladder" class="on">Ladder</button>
+      <button data-tab="issues">Issues &amp; recommendations <span id="issueCount" class="badge"></span></button>
+      <button data-tab="audio">Audio / RTP <span id="audioCount" class="badge"></span></button>
+      <button data-tab="messages">Messages</button>
+      <div class="tabinfo" id="selInfo"></div>
+    </nav>
+    <div id="panes">
+      <div id="pane-ladder" class="pane on">
+        <div class="ladder-wrap">
+          <div class="ladder-tools">
+            <label class="chk"><input type="checkbox" id="showRtp" checked> RTP streams</label>
+            <label class="chk"><input type="checkbox" id="showRetrans" checked> retransmissions</label>
+            <label class="chk"><input type="checkbox" id="timeScale"> time gaps</label>
+            <span class="legend"><i class="lg req"></i>request <i class="lg ok"></i>2xx <i class="lg prov"></i>1xx <i class="lg err"></i>error <i class="lg rtp"></i>RTP <i class="lg ghost"></i>missing media</span>
+          </div>
+          <div id="ladderHead" class="ladder-head"></div>
+          <div id="ladderBody" class="ladder-body"></div>
+        </div>
+        <aside id="detail" class="detail">
+          <div class="detail-empty">Click an arrow to see the full SIP message, SDP and related issues.</div>
+        </aside>
+      </div>
+      <div id="pane-issues" class="pane"></div>
+      <div id="pane-audio" class="pane"></div>
+      <div id="pane-messages" class="pane"></div>
+    </div>
+  </section>
+</main>
+
+<footer id="foot">
+  <span>CallTrace <span id="ver"></span></span><span class="sep">·</span>
+  <span>© 2026 Nithin Eluvathingal</span><span class="sep">·</span>
+  <a href="#" id="licLink">MIT License</a>
+  <span id="genInfo" class="gen"></span>
+</footer>
+
+<div id="welcome" class="welcome">
+  <div class="welcome-card">
+    <h1>SIP ladder &amp; troubleshooting</h1>
+    <p>Open a <b>pcap / pcapng</b> (Wireshark, tcpdump, CUCM/CUBE packet capture) or a <b>text log</b>
+      (CUBE <code>debug ccsip messages</code>, CUCM SDL trace, Asterisk / FreeSWITCH / ngrep / sngrep, or plain SIP messages).</p>
+    <ul>
+      <li>Ladder diagram per call, with related B2BUA legs</li>
+      <li>Automatic issue detection: failures, timeouts, missing ACK/PRACK, codec &amp; DTMF mismatch, NAT, session timers, keepalives, registration</li>
+      <li>Audio analysis from RTP: one-way audio, loss, jitter, gaps, MOS estimate, silent streams, DTMF, G.711 playback</li>
+    </ul>
+    <div class="app-only welcome-btns">
+      <button class="primary" onclick="UI.open()">Open capture or log…</button>
+      <button onclick="UI.paste()">Paste log</button>
+      <button onclick="UI.demo()">Try the demo</button>
+    </div>
+    <p class="wfoot">© 2026 Nithin Eluvathingal · Released under the <a href="#" onclick="UI.license();return false">MIT License</a></p>
+  </div>
+</div>
+
+<div id="modal" class="modal hidden">
+  <div class="modal-card">
+    <h3>Paste SIP messages / debug log</h3>
+    <textarea id="pasteText" spellcheck="false" placeholder="Paste 'debug ccsip messages', SDL trace lines, or raw SIP messages here…"></textarea>
+    <div class="modal-btns"><button onclick="UI.closeModal()">Cancel</button><button class="primary" onclick="UI.analysePaste()">Analyse</button></div>
+  </div>
+</div>
+<div id="licModal" class="modal hidden">
+  <div class="modal-card lic">
+    <h3>MIT License</h3>
+    <pre id="licText"></pre>
+    <div class="modal-btns"><button class="primary" onclick="UI.closeModal()">Close</button></div>
+  </div>
+</div>
+<div id="busy" class="busy hidden"><div class="spinner"></div><span id="busyText">Analysing…</span></div>
+<div id="tip" class="tip hidden"></div>
+<script src="app.js"></script>
+</body>
+</html>

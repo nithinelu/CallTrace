@@ -1,0 +1,114 @@
+Nov  3 09:41:10.112: //-1/xxxxxxxxxxxx/SIP/Msg/ccsipDisplayMsg:
+Received:
+INVITE sip:96824555123@10.10.1.1:5060 SIP/2.0
+Via: SIP/2.0/TCP 10.10.1.10:5060;branch=z9hG4bK3a1
+From: "Reception" <sip:1001@10.10.1.10>;tag=111~aaa
+To: <sip:96824555123@10.10.1.1>
+Call-ID: 9f8e7d00-cube-log-1@10.10.1.10
+CSeq: 101 INVITE
+Contact: <sip:1001@10.10.1.10:5060;transport=tcp>
+Max-Forwards: 69
+User-Agent: Cisco-CUCM14.0
+Session-ID: 7a1b0000000000000000000000000001;remote=00000000000000000000000000000000
+Content-Type: application/sdp
+Content-Length: 210
+
+v=0
+o=CiscoSystemsCCM-SIP 2000 1 IN IP4 10.10.1.10
+s=SIP Call
+c=IN IP4 10.10.2.50
+t=0 0
+m=audio 24700 RTP/AVP 0 8 101
+a=rtpmap:0 PCMU/8000
+a=rtpmap:8 PCMA/8000
+a=rtpmap:101 telephone-event/8000
+a=ptime:20
+
+Nov  3 09:41:10.118: //-1/xxxxxxxxxxxx/SIP/Msg/ccsipDisplayMsg:
+Sent:
+SIP/2.0 100 Trying
+Via: SIP/2.0/TCP 10.10.1.10:5060;branch=z9hG4bK3a1
+From: "Reception" <sip:1001@10.10.1.10>;tag=111~aaa
+To: <sip:96824555123@10.10.1.1>
+Call-ID: 9f8e7d00-cube-log-1@10.10.1.10
+CSeq: 101 INVITE
+Server: Cisco-SIPGateway/IOS-17.9.4a
+Content-Length: 0
+
+Nov  3 09:41:10.140: //-1/xxxxxxxxxxxx/SIP/Msg/ccsipDisplayMsg:
+Sent:
+INVITE sip:96824555123@203.0.113.5:5060 SIP/2.0
+Via: SIP/2.0/UDP 198.51.100.10:5060;branch=z9hG4bK77b
+From: <sip:24123456@198.51.100.10>;tag=CUBE1
+To: <sip:96824555123@203.0.113.5>
+Call-ID: 55AA-cube-log-2@198.51.100.10
+CSeq: 101 INVITE
+Contact: <sip:24123456@198.51.100.10:5060>
+Max-Forwards: 69
+User-Agent: Cisco-SIPGateway/IOS-17.9.4a
+Session-ID: 7a1b0000000000000000000000000001;remote=00000000000000000000000000000000
+Content-Type: application/sdp
+Content-Length: 180
+
+v=0
+o=CiscoSystemsSIP-GW-UserAgent 1 1 IN IP4 198.51.100.10
+s=SIP Call
+c=IN IP4 198.51.100.10
+t=0 0
+m=audio 8100 RTP/AVP 0 101
+a=rtpmap:0 PCMU/8000
+a=rtpmap:101 telephone-event/8000
+
+Nov  3 09:41:10.210: //-1/xxxxxxxxxxxx/SIP/Msg/ccsipDisplayMsg:
+Received:
+SIP/2.0 100 Trying
+Via: SIP/2.0/UDP 198.51.100.10:5060;branch=z9hG4bK77b
+From: <sip:24123456@198.51.100.10>;tag=CUBE1
+To: <sip:96824555123@203.0.113.5>
+Call-ID: 55AA-cube-log-2@198.51.100.10
+CSeq: 101 INVITE
+Content-Length: 0
+
+Nov  3 09:41:10.560: //-1/xxxxxxxxxxxx/SIP/Msg/ccsipDisplayMsg:
+Received:
+SIP/2.0 404 Not Found
+Via: SIP/2.0/UDP 198.51.100.10:5060;branch=z9hG4bK77b
+From: <sip:24123456@198.51.100.10>;tag=CUBE1
+To: <sip:96824555123@203.0.113.5>;tag=itsp-9
+Call-ID: 55AA-cube-log-2@198.51.100.10
+CSeq: 101 INVITE
+Reason: Q.850;cause=1
+Server: ITSP-SBC/5.1
+Content-Length: 0
+
+Nov  3 09:41:10.562: //-1/xxxxxxxxxxxx/SIP/Msg/ccsipDisplayMsg:
+Sent:
+ACK sip:96824555123@203.0.113.5:5060 SIP/2.0
+Via: SIP/2.0/UDP 198.51.100.10:5060;branch=z9hG4bK77b
+From: <sip:24123456@198.51.100.10>;tag=CUBE1
+To: <sip:96824555123@203.0.113.5>;tag=itsp-9
+Call-ID: 55AA-cube-log-2@198.51.100.10
+CSeq: 101 ACK
+Content-Length: 0
+
+Nov  3 09:41:10.570: //-1/xxxxxxxxxxxx/SIP/Msg/ccsipDisplayMsg:
+Sent:
+SIP/2.0 404 Not Found
+Via: SIP/2.0/TCP 10.10.1.10:5060;branch=z9hG4bK3a1
+From: "Reception" <sip:1001@10.10.1.10>;tag=111~aaa
+To: <sip:96824555123@10.10.1.1>;tag=cube-55
+Call-ID: 9f8e7d00-cube-log-1@10.10.1.10
+CSeq: 101 INVITE
+Reason: Q.850;cause=1
+Server: Cisco-SIPGateway/IOS-17.9.4a
+Content-Length: 0
+
+Nov  3 09:41:10.590: //-1/xxxxxxxxxxxx/SIP/Msg/ccsipDisplayMsg:
+Received:
+ACK sip:96824555123@10.10.1.1:5060 SIP/2.0
+Via: SIP/2.0/TCP 10.10.1.10:5060;branch=z9hG4bK3a1
+From: "Reception" <sip:1001@10.10.1.10>;tag=111~aaa
+To: <sip:96824555123@10.10.1.1>;tag=cube-55
+Call-ID: 9f8e7d00-cube-log-1@10.10.1.10
+CSeq: 101 ACK
+Content-Length: 0

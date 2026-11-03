@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+
+# Captures, logs and reports you analyse - never commit (only the synthetic demo samples are tracked)
+*.pcap
+*.pcapng
+*.cap
+*.log
+*.txt
+*.out
+*.wav
+*.html
+*.json
+out/
+!samples/demo_issues.pcap
+!samples/cube_debug_ccsip.txt
+!samples/cucm_sdl_trace.txt
+!requirements.txt
+!web/index.html
