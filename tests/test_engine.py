@@ -42,6 +42,20 @@ def test_cucm_sdl_trace():
     assert any("100rel" in t for t in titles(r))
 
 
+def test_cube_ccapi_and_dialpeer_debugs():
+    _, r = analyse([str(S / "cube_debug_gateway.txt")])
+    a, b, c = r["gateway"]
+    assert (a["in_dp"], a["tried"], a["cause"]) == (300, [401], 38) and a["connected"]
+    assert a["called"] == "5552002"
+    assert (b["in_dp"], b["tried"]) == (200, [305, 201])
+    assert [x["cause"] for x in b["legs"]] == [3, 1]
+    assert (c["in_dp"], c["no_match"], c["called"]) == (1, True, "900")
+    t = " | ".join(titles(r))
+    for expect in ("leave from 10.1.1.254", "could not be sent", "certificate name check failed", "Dial-peer hunting",
+                   "No outgoing dial-peer matches 900"):
+        assert expect in t, expect
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

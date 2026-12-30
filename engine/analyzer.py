@@ -9,11 +9,12 @@ import re
 
 from . import kb, rtp
 from .capture import CaptureError, read_capture
+from .ccapi import diagnose, parse_gateway
 from .sipmsg import param, parse_uri, parse_via, short_codec
 from .textlog import parse_text
 
 SEV_ORDER = {"critical": 0, "warning": 1, "info": 2}
-VERSION = "1.0"
+VERSION = "1.1"
 
 
 PRIVATE_NETS = [ipaddress.ip_network(n) for n in (
@@ -46,12 +47,13 @@ def load_sources(sources):
     """sources: list of file paths or {'name':..., 'text':...}. Returns (msgs, udp, notes, origins)."""
     msgs, udp = [], []
     notes = {"frames": 0, "tls_flows": set(), "fragments": 0, "big_udp_sip": 0, "ws_flows": 0,
-             "pcap": False, "text": False, "errors": []}
+             "pcap": False, "text": False, "errors": [], "gateway": []}
     origins = []
     for src in sources:
         if isinstance(src, dict):
             name, text = src.get("name", "pasted text"), src["text"]
             msgs.extend(parse_text(text, origin=name))
+            notes["gateway"].extend(parse_gateway(text, origin=name))
             notes["text"] = True
             origins.append({"name": name, "type": "text"})
             continue
@@ -83,6 +85,7 @@ def load_sources(sources):
                 except UnicodeDecodeError:
                     text = raw.decode("latin-1")
             msgs.extend(parse_text(text, origin=name))
+            notes["gateway"].extend(parse_gateway(text, origin=name))
             notes["text"] = True
             origins.append({"name": name, "type": "text"})
     return msgs, udp, notes, origins
@@ -127,6 +130,7 @@ class Analysis:
             self._call_rules(c)
         self._audio_rules()
         self._related()
+        self._gateway_rules()
         return self.result()
 
     def _dedupe(self, msgs):
@@ -296,7 +300,7 @@ class Analysis:
     # ------------------------------------------------------------------ global
     def _global(self):
         n = self.notes
-        if not self.msgs:
+        if not self.msgs and not n["gateway"]:
             self.add("critical", "Capture", "No SIP messages found",
                      "No SIP signalling could be decoded from the input.",
                      ["If the trace is a pcap: check SIP is not on a non-standard transport (TLS on 5061 is encrypted) or WebSocket.",
@@ -851,6 +855,18 @@ class Analysis:
                       "Check for a mid-call re-INVITE that moved media to an MTP/another IP that is unreachable."],
                      call=c, streams=sid, ts=st["end"])
 
+    # ------------------------------------------------------------------ dial-peer / CCAPI debugs
+    def _gateway_rules(self):
+        self.gateway = self.notes["gateway"]
+        for n, g in enumerate(self.gateway):
+            g["id"] = n
+            worst = 3
+            for sev, title, detail, recs in diagnose(g):
+                iss = self.add(sev, "Dial-peer / CCAPI", title, detail, recs, ts=g["start"])
+                iss["gw"] = n
+                worst = min(worst, SEV_ORDER[sev])
+            g["worst"] = ["critical", "warning", "info", "ok"][worst]
+
     # ------------------------------------------------------------------ related legs
     def _related(self):
         calls = [c for c in self.calls if c["kind"] == "call"]
@@ -918,14 +934,15 @@ class Analysis:
         sev_count = {k: sum(1 for i in self.issues if i["severity"] == k) for k in ("critical", "warning", "info")}
         call_list = [c for c in calls_out if c["kind"] == "call"]
         moses = [s["mos"] for s in streams_out if s["duration"] > 2]
-        t0 = self.msgs[0].ts if self.msgs else 0
+        times = [m.ts for m in self.msgs] + [t for g in self.gateway for t in (g["start"], g["end"])]
+        t0, t1 = (min(times), max(times)) if times else (0, 0)
         summary = {
             "messages": len(self.msgs), "dialogs": len(calls_out), "calls": len(call_list),
             "answered": sum(1 for c in call_list if c.get("answer_ts")),
             "failed": sum(1 for c in call_list if c["status"] and c["status"] >= 300 and c["status"] not in (487, 486)),
             "streams": len(streams_out), "issues": sev_count,
             "mos_min": min(moses) if moses else None, "mos_avg": round(sum(moses) / len(moses), 2) if moses else None,
-            "start": t0, "end": self.msgs[-1].ts if self.msgs else 0,
+            "start": t0, "end": t1, "gateway": len(self.gateway),
             "start_text": dt.datetime.fromtimestamp(t0).strftime("%Y-%m-%d %H:%M:%S") if t0 > 86400 * 365 else "",
             "time_only": 0 < t0 < 86400 * 2 or (self.notes["text"] and not self.notes["pcap"] and t0 < 86400 * 2),
             "has_pcap": self.notes["pcap"], "has_text": self.notes["text"], "errors": self.notes["errors"],
@@ -933,7 +950,7 @@ class Analysis:
         return {"version": VERSION, "generated": dt.datetime.now().strftime("%Y-%m-%d %H:%M"),
                 "sources": self.origins, "summary": summary, "endpoints": eps,
                 "messages": [m.to_dict() for m in self.msgs], "calls": calls_out, "streams": streams_out,
-                "issues": self.issues, "rtcp": self.rtcp[:500]}
+                "issues": self.issues, "rtcp": self.rtcp[:500], "gateway": self.gateway}
 
 
 def analyse(sources):

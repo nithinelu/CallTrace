@@ -41,6 +41,7 @@
       <button data-tab="issues">Issues &amp; recommendations <span id="issueCount" class="badge"></span></button>
       <button data-tab="audio">Audio / RTP <span id="audioCount" class="badge"></span></button>
       <button data-tab="messages">Messages</button>
+      <button data-tab="gateway">Dial-peer / CCAPI <span id="gwCount" class="badge"></span></button>
       <div class="tabinfo" id="selInfo"></div>
     </nav>
     <div id="panes">
@@ -62,6 +63,7 @@
       <div id="pane-issues" class="pane"></div>
       <div id="pane-audio" class="pane"></div>
       <div id="pane-messages" class="pane"></div>
+      <div id="pane-gateway" class="pane"></div>
     </div>
   </section>
 </main>
@@ -77,9 +79,10 @@
   <div class="welcome-card">
     <h1>SIP ladder &amp; troubleshooting</h1>
     <p>Open a <b>pcap / pcapng</b> (Wireshark, tcpdump, CUCM/CUBE packet capture) or a <b>text log</b>
-      (CUBE <code>debug ccsip messages</code>, CUCM SDL trace, Asterisk / FreeSWITCH / ngrep / sngrep, or plain SIP messages).</p>
+      (CUBE <code>debug ccsip messages</code>, <code>debug voip ccapi inout</code>, <code>debug voip dialpeer inout</code>, CUCM SDL trace, Asterisk / FreeSWITCH / ngrep / sngrep, or plain SIP messages).</p>
     <ul>
       <li>Ladder diagram per call, with related B2BUA legs</li>
+      <li>CUBE dial-peer selection and CCAPI call progress: inbound/outbound dial-peer, hunting, disconnect cause</li>
       <li>Automatic issue detection: failures, timeouts, missing ACK/PRACK, codec &amp; DTMF mismatch, NAT, session timers, keepalives, registration</li>
       <li>Audio analysis from RTP: one-way audio, loss, jitter, gaps, MOS estimate, silent streams, DTMF, G.711 playback</li>
     </ul>
@@ -95,7 +98,7 @@
 <div id="modal" class="modal hidden">
   <div class="modal-card">
     <h3>Paste SIP messages / debug log</h3>
-    <textarea id="pasteText" spellcheck="false" placeholder="Paste 'debug ccsip messages', SDL trace lines, or raw SIP messages here…"></textarea>
+    <textarea id="pasteText" spellcheck="false" placeholder="Paste 'debug ccsip messages', 'debug voip ccapi inout', 'debug voip dialpeer inout', SDL trace lines, or raw SIP messages here…"></textarea>
     <div class="modal-btns"><button onclick="UI.closeModal()">Cancel</button><button class="primary" onclick="UI.analysePaste()">Analyse</button></div>
   </div>
 </div>

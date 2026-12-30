@@ -10,6 +10,7 @@ from .sipmsg import parse_message, parse_via, parse_uri
 
 START = re.compile(r"(?:^|(?<=\s))((?:[A-Z]{3,10} (?:sips?|tel):\S+ SIP/2\.0|SIP/2\.0 \d{3}(?: [^\r\n]*)?))\s*$")
 IP = r"\[?((?:\d{1,3}\.){3}\d{1,3}|[0-9a-fA-F:]{3,}:[0-9a-fA-F:]+)\]?"
+FROMTO = re.compile(r"\bfrom\s+" + IP + r":(\d{2,5})\s+to\s+" + IP + r":(\d{2,5})")
 ARROW = re.compile(IP + r"[:.](\d{2,5})\s*-+>\s*" + IP + r"[:.](\d{2,5})")
 IN_RE = re.compile(r"\b(incoming|received|receive|recv|read|rcvd|from)\b[^\r\n]*?" + IP + r"(?:(?:\]?:| on port | port |\]?\.)(\d{2,5}))?", re.I)
 OUT_RE = re.compile(r"\b(outgoing|sent|send|sending|transmitting|to)\b[^\r\n]*?" + IP + r"(?:(?:\]?:| on port | port |\]?\.)(\d{2,5}))?", re.I)
@@ -18,7 +19,7 @@ TS_RE = re.compile(
     r"(?:(?P<y>\d{4})[-/](?P<mo>\d{1,2})[-/](?P<d>\d{1,2})|(?P<mon>Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(?P<d2>\d{1,2})(?:\s+(?P<y2>\d{4}))?)?"
     r"[ T,]*(?P<h>\d{1,2}):(?P<mi>\d{2}):(?P<s>\d{2})(?:[.,](?P<f>\d{1,6}))?")
 MONTHS = {m: i + 1 for i, m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split())}
-LOGLINE = re.compile(r"^(?:\d{8}\.\d{3} +\||\*?[A-Z][a-z]{2} +\d{1,2} +\d|\d{4}[-/]\d{2}[-/]\d{2}[ T]\d|\[\d|\d{2}:\d{2}:\d{2}|<-{2,}|-{3,}|[UT] \d|#|\d+: )")
+LOGLINE = re.compile(r"^(?:\d{8}\.\d{3} +\||\*?[A-Z][a-z]{2} +\d{1,2} +\d|\d{4}[-/]\d{2}[-/]\d{2}[ T]\d|\[\d|\d{2}:\d{2}:\d{2}|<-{2,}|-{3,}|[UT] \d|#|\d+: |//-?\d+/)")
 
 
 def _ts(line):
@@ -61,6 +62,7 @@ def parse_text(text, origin=""):
         if m:
             starts.append((i, m.start(1)))
     msgs = []
+    vt = set()
     last_ts = None
     for n, (i, col) in enumerate(starts):
         nxt = starts[n + 1][0] if n + 1 < len(starts) else len(lines)
@@ -97,7 +99,7 @@ def parse_text(text, origin=""):
             if ts is None:
                 ts = _ts(c)
             if src is None and dst is None:
-                a = ARROW.search(c)
+                a = ARROW.search(c) or FROMTO.search(c)
                 if a:
                     src, sport, dst, dport = a.group(1), int(a.group(2)), a.group(3), int(a.group(4))
                     direction = "arrow"
@@ -119,8 +121,39 @@ def parse_text(text, origin=""):
         if not msg:
             continue
         msgs.append((msg, direction))
+        if any("/CUBE_VT/" in c for c in ctx):
+            vt.add(id(msg))
+    msgs = _merge_cover_buffer(msgs, vt, lines)
     _fill_addresses(msgs, local)
     return [m for m, _ in msgs]
+
+
+def _merge_cover_buffer(msgs, vt, lines):
+    """IOS 'Cover Buffer' dumps repeat a failed call's messages, often stamped in UTC: drop the copies
+    and move the rest onto the main log's clock."""
+    if not vt:
+        return msgs
+    first = {}
+    for line in lines:
+        m = re.search(r"//-?\d+/([0-9A-F]{12})/(CUBE_VT/)?", line)
+        t = _ts(line) if m else None
+        if t is not None:
+            k = (m.group(1), bool(m.group(2)))
+            first[k] = min(first.get(k, t), t)
+    offsets = [round((first[(g, False)] - t) / 1800) * 1800 for (g, is_vt), t in first.items() if is_vt and (g, False) in first]
+    offset = offsets[0] if offsets else 0
+
+    def key(m):
+        return (m.raw.split("\n", 1)[0].strip(), m.call_id, m.h("cseq"))
+    seen = {key(m) for m, _ in msgs if id(m) not in vt}
+    out = []
+    for m, d in msgs:
+        if id(m) in vt:
+            if key(m) in seen:
+                continue
+            m.ts += offset
+        out.append((m, d))
+    return out
 
 
 def _plausible(ip):

@@ -16,7 +16,7 @@ const S = {
   report: false,
 };
 
-const VERSION = "1.0";
+const VERSION = "1.1";
 const LICENSE_TEXT = `MIT License
 
 Copyright (c) 2026 Nithin Eluvathingal
@@ -74,7 +74,7 @@ function issuesFor(filterSel) {
   if (!filterSel || !S.sel.length) return d.issues;
   const cs = new Set(selectedCalls());
   const ss = new Set(selectedStreams().map(s => s.id));
-  return d.issues.filter(i => (i.call != null && cs.has(i.call)) || i.streams.some(s => ss.has(s))
+  return d.issues.filter(i => i.gw != null || (i.call != null && cs.has(i.call)) || i.streams.some(s => ss.has(s))
     || (i.call == null && i.msgs.some(m => cs.has(S.msgCall[m]))));
 }
 
@@ -128,6 +128,8 @@ function load(data) {
   const first = calls.find(c => c.worst === "critical") || calls[0] || data.calls[0];
   if (first) S.sel = [first.id];
   const h = new URLSearchParams(location.hash.slice(1));  // deep link: #tab=audio&call=3
+  const gw = data.gateway || [];
+  S.tab = !data.messages.length && gw.length ? "gateway" : "ladder";
   if (h.get("tab")) S.tab = h.get("tab");
   if (h.get("call") && data.calls[+h.get("call")]) S.sel = [+h.get("call")];
   if (h.get("theme")) document.documentElement.dataset.theme = h.get("theme");
@@ -148,7 +150,7 @@ function renderSummary() {
   const mos = s.mos_avg == null ? "–" : s.mos_avg.toFixed(2);
   const mosCls = s.mos_min == null ? "" : s.mos_min < 3.1 ? "crit" : s.mos_min < 3.6 ? "warn" : "good";
   $("#summary").innerHTML = `
-    <div class="card"><div class="k">Calls</div><div class="v">${s.calls}</div><div class="s">${s.answered} answered · ${s.failed} failed</div></div>
+    <div class="card"><div class="k">Calls</div><div class="v">${s.calls || s.gateway || 0}</div><div class="s">${s.calls || !s.gateway ? `${s.answered} answered · ${s.failed} failed` : "from CCAPI debugs"}</div></div>
     <div class="card"><div class="k">Dialogs / messages</div><div class="v">${s.dialogs}</div><div class="s">${s.messages} SIP messages</div></div>
     <div class="card ${ic.critical ? "crit" : ic.warning ? "warn" : "good"}"><div class="k">Issues</div>
       <div class="sevrow"><b class="c">${ic.critical}</b><span>critical</span><b class="w">${ic.warning}</b><span>warning</span><b class="i">${ic.info}</b><span>info</span></div></div>
@@ -217,11 +219,16 @@ function renderTab() {
   const bad = sts.filter(s => s.issues.length).length;
   ab.textContent = sts.length ? (bad ? `${bad}/${sts.length}` : sts.length) : "";
   ab.className = "badge " + (bad ? "warning" : "ok");
+  const gw = S.data.gateway || [];
+  const gwBad = gw.filter(g => g.worst === "critical" || g.worst === "warning").length;
+  $("#gwCount").textContent = gw.length ? (gwBad ? `${gwBad}/${gw.length}` : gw.length) : "";
+  $("#gwCount").className = "badge " + (gwBad ? "warning" : "ok");
   const cs = selectedCalls();
   $("#selInfo").textContent = S.sel.length ? `${cs.length} dialog${cs.length > 1 ? "s" : ""} selected${S.sel.length === 1 ? " · Call-ID " + S.data.calls[S.sel[0]].call_id : ""}` : "Nothing selected – showing everything";
   if (S.tab === "ladder") renderLadder();
   else if (S.tab === "issues") renderIssues();
   else if (S.tab === "audio") renderAudio();
+  else if (S.tab === "gateway") renderGateway();
   else renderMessages();
 }
 
@@ -521,11 +528,47 @@ function renderIssues() {
         <div class="desc">${esc(i.detail)}</div>
         ${i.recommendations.length ? `<div class="recs-h">Recommendations</div><ul class="recs">${i.recommendations.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
         <div class="foot">${i.ts ? `<span>${fmtTime(i.ts, true)}</span>` : ""}${c ? `<span>${esc(c.kind)}: ${esc(c.from)} → ${esc(c.to)} (${esc(c.state)})</span>` : ""}
+          ${i.gw != null ? `<a href="#" data-gw="${i.gw}">Show dial-peer trace →</a>` : ""}
           ${i.msgs.length || i.streams.length || i.ghost ? `<a href="#" data-goto="${i.id}">Show in ladder →</a>` : ""}</div></div>`;
     }).join("")}`;
   $$("[data-scope]", pane).forEach(el => el.onclick = () => { S.issueScope = el.dataset.scope; renderTab(); });
   $$("[data-sev]", pane).forEach(el => el.onchange = () => { S.sevOn[el.dataset.sev] = el.checked; renderIssues(); });
+  $$("[data-gw]", pane).forEach(a => a.onclick = e => { e.preventDefault(); S.tab = "gateway"; renderTab(); const el = $(`#gw-${a.dataset.gw}`); if (el) { el.querySelector("details").open = true; el.scrollIntoView({ block: "start" }); el.classList.add("flash"); } });
   bindMini(pane);
+}
+
+/* ------------------------------------------------------------------ dial-peer / CCAPI tab */
+function renderGateway() {
+  const d = S.data, gw = d.gateway || [];
+  const pane = $("#pane-gateway");
+  if (!gw.length) {
+    pane.innerHTML = `<div class="empty">No dial-peer or CCAPI debugs found.<br>Collect them on the gateway with <code>debug voip ccapi inout</code> and <code>debug voip dialpeer inout</code>, then open the log here.</div>`;
+    return;
+  }
+  const step = (label, on) => `<span class="tag ${on ? "info" : ""}" style="${on ? "" : "opacity:.45"}">${label}</span>`;
+  pane.innerHTML = `<table class="msgs"><thead><tr><th>#</th><th>Time</th><th>Calling</th><th>Called</th><th>In DP</th><th>Out DP tried</th><th>Result</th></tr></thead><tbody>
+    ${gw.map(g => `<tr data-row="${g.id}"><td>${g.id + 1} <span class="dot ${g.worst}" style="display:inline-block"></span></td><td class="mono">${fmtTime(g.start)}</td>
+      <td class="mono">${esc(g.calling || "?")}</td><td class="mono">${esc(g.called || g.called_out || "?")}</td><td>${g.in_dp ?? "–"}</td>
+      <td>${g.tried.join(" → ") || g.out_dps.join(", ") || "–"}</td><td>${esc(g.state)}</td></tr>`).join("")}</tbody></table>
+    ${gw.map(g => {
+      const iss = d.issues.filter(i => i.gw === g.id);
+      return `<div class="stream ${g.worst}" id="gw-${g.id}">
+        <div class="sh"><span class="dot ${g.worst}"></span><span class="dir">#${g.id + 1} ${esc(g.calling || "?")} → ${esc(g.called || g.called_out || "?")}</span>
+          <span class="tag">${esc(g.state)}</span>${g.guid ? `<span class="tag" title="Call GUID">${esc(g.guid)}</span>` : ""}${g.cids.length ? `<span class="tag">call-id ${g.cids.join(", ")}</span>` : ""}</div>
+        <div class="metrics">
+          <div class="metric"><div class="k">Incoming dial-peer</div><div class="v">${g.in_dp ?? "–"}</div><div class="k">${esc(g.in_rule || "")}</div></div>
+          <div class="metric"><div class="k">Outgoing matches</div><div class="v">${g.out_dps.join(", ") || "–"}</div></div>
+          <div class="metric"><div class="k">Tried</div><div class="v">${g.tried.join(" → ") || "–"}</div></div>
+          <div class="metric"><div class="k">Number sent</div><div class="v">${esc(g.called_out || "–")}</div></div>
+          <div class="metric"><div class="k">Cause</div><div class="v">${g.legs.filter(l => l.cause != null).map(l => `${l.cause} <small>(dp ${l.dp})</small>`).join(" → ") || (g.cause ?? "–")}</div></div></div>
+        <p>${step("Setup", g.setup)} › ${step("Outbound", g.outbound)} › ${step("Proceeding", g.proceeding)} › ${step("Alerting", g.alerted)} › ${step("Connected", g.connected)}</p>
+        ${iss.map(i => `<div class="issue ${i.severity}"><div class="ih"><span class="sev ${i.severity}">${i.severity}</span><span class="title">${esc(i.title)}</span></div>
+          <div class="desc">${esc(i.detail)}</div>${i.recommendations.length ? `<ul class="recs">${i.recommendations.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}</div>`).join("")}
+        <details><summary>Debug trace (${g.events.length} entries)</summary>
+          ${g.events.map(v => `<details style="margin-left:14px"><summary class="mono">${fmtTime(v.ts)} · line ${v.line} · ${v.module}/${esc(v.func)}${v.note ? ` — <b>${esc(v.note)}</b>` : ""}</summary><pre>${esc(v.text)}</pre></details>`).join("")}
+        </details></div>`;
+    }).join("")}`;
+  $$("tr[data-row]", pane).forEach(tr => tr.onclick = () => $(`#gw-${tr.dataset.row}`).scrollIntoView({ block: "start" }));
 }
 
 /* ------------------------------------------------------------------ audio tab */

@@ -16,5 +16,6 @@ out/
 !samples/demo_issues.pcap
 !samples/cube_debug_ccsip.txt
 !samples/cucm_sdl_trace.txt
+!samples/cube_debug_gateway.txt
 !requirements.txt
 !web/index.html

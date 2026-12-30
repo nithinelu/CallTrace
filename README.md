@@ -13,7 +13,7 @@ Stdlib-only engine (no Wireshark/tshark needed) + pywebview desktop UI.
 ## Inputs
 - **pcap / pcapng** (Ethernet, VLAN, Linux SLL/SLL2, raw IP, loopback; IPv4 with fragment reassembly, IPv6; SIP over UDP and TCP).
   SIP over TLS (5061) and WebSocket are detected and reported, not decoded.
-- **Text logs**: CUBE/IOS `debug ccsip messages`, CUCM SDL traces (SIPTcp/SIPUdp), Asterisk / FreeSWITCH / Kamailio,
+- **Text logs**: CUBE/IOS `debug ccsip messages`, `debug voip ccapi inout`, `debug voip dialpeer inout`, CUCM SDL traces (SIPTcp/SIPUdp), Asterisk / FreeSWITCH / Kamailio,
   ngrep / sngrep exports, or plain SIP messages (Paste log button). Text logs have no media, so no audio analysis.
 
 ## What it shows
@@ -24,6 +24,8 @@ Stdlib-only engine (no Wireshark/tshark needed) + pywebview desktop UI.
   retransmissions, missing ACK (32 s drop), 100rel without PRACK, session-timer drops, re-INVITE rejections, transfer
   failures, codec / DTMF / SRTP / ptime mismatches, port-0 rejects, SDP version not incremented, NAT (Via/Contact/SDP
   private addresses, responses from other IPs), large UDP messages, OPTIONS keepalive failures, REGISTER auth failures.
+- **Dial-peer / CCAPI**: per call the incoming dial-peer and match rule, outgoing match list, dial-peers tried, call
+  progress and disconnect cause; flags dial-peer 0, no outbound match, hunting and failure causes with fixes.
 - **Audio / RTP**: one-way and no audio, loss, jitter (RFC 3550), max gap, out-of-order, unexpected payload types,
   E-model MOS estimate, silent streams (G.711 level), media stopping before BYE, RTCP-reported loss, RFC 2833 DTMF digits,
   G.711 playback and WAV export (lost packets as silence). Charts per stream.

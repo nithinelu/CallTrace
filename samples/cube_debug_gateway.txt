@@ -1,0 +1,80 @@
+Nov  3 10:00:00 GMT: //-1/xxxxxxxxxxxx/SIP/Transport/sip_tcp_tls_handshake_success: TLS handshake success - remote_addr=203.0.113.20, remote_port=40000, local_addr=198.51.100.10, local_port=5061
+Nov  3 10:00:01 GMT: //-1/AAAA0000A001/CCAPI/cc_api_call_setup_ind_common:
+   Interface=0x1, Call Info(
+   Calling Number=sip:5551001@203.0.113.20,(Calling Name=)(TON=Unknown),
+   Called Number=sip:5552002@gw.example.test:5061;transport=tls(TON=Unknown),
+   Incoming Dial-peer=300, Progress Indication=NULL(0)), Call Id=101
+
+Nov  3 10:00:01 GMT: //101/AAAA0000A001/SIP/Transport/sipSPITransportSendMessage: msg=0x1, addr=203.0.113.20, port=40000, sentBy_port=5061, local_addr=10.1.1.254, is_req=0, tenant=0
+Nov  3 10:00:01 GMT: //101/AAAA0000A001/CCAPI/ccCallSetupRequest:
+   Destination=, Mode=0,
+   Outgoing Dial-peer=401, Params=0x1
+
+Nov  3 10:00:01 GMT: //101/AAAA0000A001/CCAPI/ccCallSetupRequest:
+   Destination Pattern=........, Called Number=5552002, Digit Strip=TRUE
+
+Nov  3 10:00:01 GMT: //-1/xxxxxxxxxxxx/CCAPI/cc_get_feature_vsa:
+Nov  3 10:00:01 GMT:  cc_get_feature_vsa count is 1
+Nov  3 10:00:01 GMT: //102/AAAA0000A001/CCAPI/cc_api_call_proceeding:
+   Interface=0x2, Progress Indication=INBAND(8)
+
+Nov  3 10:00:02 GMT: ISDN Se1/0/0:15 Q931: RX <- ALERTING pd = 8  callref = 0x8001
+Nov  3 10:00:02 GMT: //102/AAAA0000A001/CCAPI/cc_api_call_alert:
+   Interface=0x2
+
+Nov  3 10:00:05 GMT: //102/AAAA0000A001/CCAPI/cc_api_call_connected:
+   Interface=0x2
+
+Nov  3 10:00:15 GMT: //101/AAAA0000A001/SIP/Error/act_recd_invite_send_msg_failure:
+   Send Error to 203.0.113.20:5061 for transport TLS Over TCP
+
+Nov  3 10:00:15 GMT: //101/AAAA0000A001/CCAPI/cc_api_call_disconnected:
+   Cause Value=38, Interface=0x1, Call Id=101
+
+Nov  3 10:00:15 GMT: //102/AAAA0000A001/CCAPI/ccCallDisconnect:
+   Cause Value=38, Tag=0x0
+
+Nov  3 10:05:00 GMT: //-1/BBBB0000B002/CCAPI/cc_api_call_setup_ind_common:
+   Interface=0x2, Call Info(
+   Calling Number=5553003,(Calling Name=)(TON=Unknown),
+   Called Number=312(TON=Subscriber),
+   Incoming Dial-peer=200), Call Id=-1
+
+Nov  3 10:05:00 GMT: //201/BBBB0000B002/CCAPI/ccCallSetupRequest:
+   Destination=,
+   Outgoing Dial-peer=305, Params=0x1
+
+Nov  3 10:05:00 GMT: //201/BBBB0000B002/CCAPI/ccCallSetupRequest:
+   Destination Pattern=312, Called Number=5554004, Digit Strip=FALSE
+
+Nov  3 10:05:01 GMT: //-1/xxxxxxxxxxxx/SIP/Transport/ccsip_tls_print_destination_host_name: Destination hostname configured is trunk1.byoc.example.test
+Nov  3 10:05:01 GMT: //-1/xxxxxxxxxxxx/SIP/Transport/ccsip_tls_print_san_list_from_cert: Subject Alternative Name from certificate are:
+Nov  3 10:05:01 GMT: //-1/xxxxxxxxxxxx/SIP/Transport/ccsip_tls_print_san_list_from_cert: byoc.example.test
+Nov  3 10:05:01 GMT: //-1/xxxxxxxxxxxx/SIP/Error/ccsip_tls_cert_validate_callback:
+ Peer certificate identity check failed for connection remote_addr=203.0.113.30, remote_port=5061, local_addr=198.51.100.10
+Nov  3 10:05:02 GMT: //202/BBBB0000B002/CCAPI/cc_api_call_disconnected:
+   Cause Value=3, Interface=0x3, Call Id=202
+
+Nov  3 10:05:02 GMT: //201/BBBB0000B002/CCAPI/ccCallSetupRequest:
+   Destination=,
+   Outgoing Dial-peer=201, Params=0x1
+
+Nov  3 10:05:03 GMT: //203/BBBB0000B002/CCAPI/cc_api_call_disconnected:
+   Cause Value=1, Interface=0x3, Call Id=203
+
+Nov  3 10:05:03 GMT: //201/BBBB0000B002/CCAPI/ccCallDisconnect:
+   Cause Value=1, Tag=0x0
+
+Nov  3 10:10:00 GMT: //-1/xxxxxxxxxxxx/DPM/dpAssociateIncomingPeerCore:
+   Calling Number=5551001, Called Number=900, Voice-Interface=0x0,
+   Peer Info Type=DIALPEER_INFO_SPEECH
+
+Nov  3 10:10:00 GMT: //-1/xxxxxxxxxxxx/DPM/dpAssociateIncomingPeerCore:
+   Result=Success(0) after DP_MATCH_INCOMING_URI_VIA; Incoming Dial-peer=1
+
+Nov  3 10:10:00 GMT: //-1/CCCC0000C003/DPM/dpMatchPeersCore:
+   Calling Number=, Called Number=900, Peer Info Type=DIALPEER_INFO_SPEECH
+
+Nov  3 10:10:00 GMT: //-1/CCCC0000C003/DPM/dpMatchPeersCore:
+   Result=NO_MATCH(-1) After All Match Rules Attempt
+

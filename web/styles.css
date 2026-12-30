@@ -100,7 +100,8 @@ nav#tabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
 #panes { flex: 1; min-height: 0; position: relative; }
 .pane { display: none; position: absolute; inset: 0; overflow: auto; }
 .pane.on { display: flex; }
-#pane-issues.on, #pane-audio.on, #pane-messages.on { display: block; padding: 14px; }
+#pane-issues.on, #pane-audio.on, #pane-messages.on, #pane-gateway.on { display: block; padding: 14px; }
+#pane-gateway .msgs { margin-bottom: 14px; } #pane-gateway .stream > p, #pane-gateway .stream > details { margin: 10px 14px; } #pane-gateway .stream > .issue { margin: 0 14px 10px; } #pane-gateway summary { cursor: pointer; }
 
 /* ladder */
 #pane-ladder { flex-direction: row; }
