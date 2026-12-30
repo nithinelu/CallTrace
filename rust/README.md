@@ -1,7 +1,7 @@
 # CallTrace single exe (Rust)
 
 The CallTrace engine rewritten in Rust, with the same screens as the Python app (`../web`), in one exe.
-Build it with `build.ps1` (below).
+Download it from the [releases page](https://github.com/nithinelu/CallTrace/releases/latest) (not code-signed) or build it with `build.ps1`.
 
     CallTrace.exe [capture.pcap | log.txt ...]
     CallTrace.exe --report out.html capture.pcap
