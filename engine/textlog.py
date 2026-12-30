@@ -1,7 +1,7 @@
 """Extract SIP messages from text logs: CUBE/IOS 'debug ccsip messages', CUCM SDL traces,
 Asterisk / FreeSWITCH / Kamailio / ngrep / sngrep exports, or plain pasted SIP messages.
 
-Copyright (c) 2026 Nithin Eluvathingal. MIT License - see LICENSE.
+Copyright (c) 2026 Nithin Eluvathingal. GPL-3.0 License - see LICENSE.
 """
 import datetime as dt
 import re

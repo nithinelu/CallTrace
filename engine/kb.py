@@ -1,6 +1,6 @@
 """Knowledge base: SIP response codes and Q.850 causes -> meaning + recommendations.
 
-Copyright (c) 2026 Nithin Eluvathingal. MIT License - see LICENSE.
+Copyright (c) 2026 Nithin Eluvathingal. GPL-3.0 License - see LICENSE.
 """
 
 # code: (severity, title, explanation, [recommendations])

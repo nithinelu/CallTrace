@@ -40,4 +40,4 @@ Stdlib-only engine (no Wireshark/tshark needed) + pywebview desktop UI.
 - Engine: `engine/capture.py` (pcap), `textlog.py`, `sipmsg.py`, `rtp.py`, `analyzer.py` (rules), `kb.py` (code/cause knowledge base)
 
 ## License
-MIT License - Copyright (c) 2026 Nithin Eluvathingal. See [LICENSE](LICENSE).
+GPL-3.0 License - Copyright (c) 2026 Nithin Eluvathingal. See [LICENSE](LICENSE).

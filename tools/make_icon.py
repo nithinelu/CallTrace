@@ -1,6 +1,6 @@
 """Draw app.ico: rounded indigo tile with two lifelines and ladder arrows.
 
-Copyright (c) 2026 Nithin Eluvathingal. MIT License - see LICENSE.
+Copyright (c) 2026 Nithin Eluvathingal. GPL-3.0 License - see LICENSE.
 """
 from pathlib import Path
 from PIL import Image, ImageDraw

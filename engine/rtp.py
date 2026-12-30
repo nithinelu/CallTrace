@@ -4,7 +4,7 @@ Per stream: packets, loss, duplicates, out-of-order, RFC 3550 jitter, max inter-
 E-model MOS estimate, DTMF (RFC 2833/4733) digits, and for G.711 a level analysis (silence
 detection) + WAV playback with lost packets filled by silence.
 
-Copyright (c) 2026 Nithin Eluvathingal. MIT License - see LICENSE.
+Copyright (c) 2026 Nithin Eluvathingal. GPL-3.0 License - see LICENSE.
 """
 import array
 import base64

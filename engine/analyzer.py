@@ -1,6 +1,6 @@
 """Correlate SIP messages into dialogs/calls, match RTP streams, detect issues and build recommendations.
 
-Copyright (c) 2026 Nithin Eluvathingal. MIT License - see LICENSE.
+Copyright (c) 2026 Nithin Eluvathingal. GPL-3.0 License - see LICENSE.
 """
 import datetime as dt
 import ipaddress

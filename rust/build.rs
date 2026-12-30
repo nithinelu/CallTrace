@@ -5,7 +5,7 @@ fn main() {
         res.set_icon("../app.ico");
         res.set("ProductName", "CallTrace");
         res.set("FileDescription", "CallTrace - SIP ladder and call troubleshooting");
-        res.set("LegalCopyright", "Copyright (c) 2026 Nithin Eluvathingal. MIT License.");
+        res.set("LegalCopyright", "Copyright (c) 2026 Nithin Eluvathingal. GPL-3.0 License.");
         if let Err(e) = res.compile() {
             println!("cargo:warning=icon/version resource not added: {e}");
         }

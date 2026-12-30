@@ -3,7 +3,7 @@ name = "calltrace"
 version = "1.1.0"
 edition = "2021"
 authors = ["Nithin Eluvathingal"]
-license = "MIT"
+license = "GPL-3.0-only"
 description = "CallTrace - SIP ladder, call troubleshooting and RTP audio analysis"
 
 [dependencies]

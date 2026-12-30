@@ -2,7 +2,7 @@
 
     py tools\\make_samples.py      -> samples\\demo_issues.pcap, samples\\cube_debug_ccsip.txt, samples\\cucm_sdl_trace.txt
 
-Copyright (c) 2026 Nithin Eluvathingal. MIT License - see LICENSE.
+Copyright (c) 2026 Nithin Eluvathingal. GPL-3.0 License - see LICENSE.
 """
 import functools
 import math

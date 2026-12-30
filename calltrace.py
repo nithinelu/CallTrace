@@ -4,7 +4,7 @@ Desktop app:  py calltrace.py [capture.pcap | log.txt ...]
 Headless:     py calltrace.py --report out.html capture.pcap [more files]
               py calltrace.py --json out.json capture.pcap
 
-Copyright (c) 2026 Nithin Eluvathingal. MIT License - see LICENSE.
+Copyright (c) 2026 Nithin Eluvathingal. GPL-3.0 License - see LICENSE.
 """
 import argparse
 import base64

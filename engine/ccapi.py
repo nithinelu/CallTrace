@@ -1,7 +1,7 @@
 """Parse CUBE/IOS 'debug voip ccapi inout' and 'debug voip dialpeer inout' into gateway call attempts
 (incoming dial-peer, outgoing dial-peers, call progress, disconnect cause) and detect problems.
 
-Copyright (c) 2026 Nithin Eluvathingal. MIT License - see LICENSE.
+Copyright (c) 2026 Nithin Eluvathingal. GPL-3.0 License - see LICENSE.
 """
 import re
 

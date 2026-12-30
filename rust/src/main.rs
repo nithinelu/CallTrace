@@ -4,7 +4,7 @@
 //! Headless:     calltrace.exe --report out.html capture.pcap [more files]
 //!               calltrace.exe --json out.json capture.pcap
 //!
-//! Copyright (c) 2026 Nithin Eluvathingal. MIT License - see LICENSE.
+//! Copyright (c) 2026 Nithin Eluvathingal. GPL-3.0 License - see LICENSE.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod app;

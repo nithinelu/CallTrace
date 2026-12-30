@@ -1,6 +1,6 @@
 //! CallTrace engine: SIP/RTP/gateway-debug analysis.
 //!
-//! Copyright (c) 2026 Nithin Eluvathingal. MIT License - see LICENSE.
+//! Copyright (c) 2026 Nithin Eluvathingal. GPL-3.0 License - see LICENSE.
 pub mod analyzer;
 pub mod capture;
 pub mod ccapi;

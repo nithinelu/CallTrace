@@ -1,6 +1,6 @@
 """Self-contained HTML report: the app's own UI with the analysis embedded (no app needed to view it).
 
-Copyright (c) 2026 Nithin Eluvathingal. MIT License - see LICENSE.
+Copyright (c) 2026 Nithin Eluvathingal. GPL-3.0 License - see LICENSE.
 """
 import json
 from pathlib import Path

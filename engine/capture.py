@@ -1,7 +1,7 @@
 """pcap / pcapng reader: Ethernet/VLAN/SLL/SLL2/raw/null link types, IPv4 (+fragment reassembly),
 IPv6, UDP and TCP (SIP stream reassembly). Pure Python, no tshark/scapy needed.
 
-Copyright (c) 2026 Nithin Eluvathingal. MIT License - see LICENSE.
+Copyright (c) 2026 Nithin Eluvathingal. GPL-3.0 License - see LICENSE.
 """
 import ipaddress
 import re

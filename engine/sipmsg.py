@@ -1,6 +1,6 @@
 """SIP message + SDP parsing (no external dependencies).
 
-Copyright (c) 2026 Nithin Eluvathingal. MIT License - see LICENSE.
+Copyright (c) 2026 Nithin Eluvathingal. GPL-3.0 License - see LICENSE.
 """
 import re
 
