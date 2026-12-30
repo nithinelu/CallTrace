@@ -6,6 +6,8 @@ SIP ladder diagrams, automatic issue detection with recommendations, and RTP aud
 Stdlib-only engine (no Wireshark/tshark needed) + pywebview desktop UI.
 
 ## Run
+- **Single exe (Windows)**: the engine is also rewritten in Rust with the same screens; build `CallTrace.exe` with [`rust/build.ps1`](rust/).
+- Or run the Python app:
 - `setup.bat` once (installs pywebview, adds Start Menu / Desktop shortcuts)
 - `run_app.bat` (drop a capture/log on it to open it directly), or `py calltrace.py file.pcap`
 - Headless: `py calltrace.py --report out.html capture.pcap` / `--json out.json`

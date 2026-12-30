@@ -19,3 +19,7 @@ out/
 !samples/cube_debug_gateway.txt
 !requirements.txt
 !web/index.html
+
+# Rust build output
+rust/target/
+*.exe
